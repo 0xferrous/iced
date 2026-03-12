@@ -141,7 +141,7 @@ pub fn present(
 
     let mut buffer = surface
         .window
-        .buffer_mut()
+        .next_buffer()
         .map_err(|_| compositor::SurfaceError::Lost)?;
 
     let last_frame = {
@@ -180,10 +180,13 @@ pub fn present(
             layers: renderer.layers().to_vec(),
         });
 
-        let damage = damage::group(damage, Rectangle::with_size(viewport.logical_size()));
+        let full_damage = [Rectangle::with_size(viewport.logical_size())];
+
+        let mut offscreen_buffer =
+            vec![0u32; physical_size.width as usize * physical_size.height as usize];
 
         let mut pixels = tiny_skia::PixmapMut::from_bytes(
-            bytemuck::cast_slice_mut(&mut buffer),
+            bytemuck::cast_slice_mut(&mut offscreen_buffer),
             physical_size.width,
             physical_size.height,
         )
@@ -193,9 +196,22 @@ pub fn present(
             &mut pixels,
             &mut surface.clip_mask,
             viewport,
-            &damage,
+            &full_damage,
             background,
         );
+
+        let width = physical_size.width as usize;
+        let stride = buffer.byte_stride().get() as usize / 4;
+
+        for (src_row, dst_row) in offscreen_buffer
+            .chunks_exact(width)
+            .zip(buffer.pixels().chunks_mut(stride))
+        {
+            for (src, dst) in src_row.iter().zip(dst_row.iter_mut()) {
+                let [r, g, b, a] = src.to_ne_bytes();
+                *dst = softbuffer::Pixel::new_rgba(r, g, b, a);
+            }
+        }
     }
 
     on_pre_present();

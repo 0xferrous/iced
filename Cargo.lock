@@ -5453,11 +5453,9 @@ dependencies = [
 [[package]]
 name = "softbuffer"
 version = "0.4.8"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "aac18da81ebbf05109ab275b157c22a653bb3c12cf884450179942f81bcbf6c3"
+source = "git+https://github.com/rust-windowing/softbuffer?branch=master#672d1805bf7079e643eb9483a31a2f87f0127c82"
 dependencies = [
  "as-raw-xcb-connection",
- "bytemuck",
  "fastrand",
  "js-sys",
  "memmap2",
@@ -5468,7 +5466,7 @@ dependencies = [
  "objc2-foundation 0.3.2",
  "objc2-quartz-core 0.3.2",
  "raw-window-handle",
- "redox_syscall 0.5.18",
+ "redox_syscall 0.7.1",
  "rustix 1.1.4",
  "tiny-xlib",
  "tracing",
